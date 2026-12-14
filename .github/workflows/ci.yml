@@ -78,12 +78,14 @@ jobs:
           git branch -d test-feature
           branch test-feature
           # Should be tracking the remote now
-          git config branch.test-feature.remote | grep -q origin
+          remote=$(git config branch.test-feature.remote)
+          [ "$remote" = origin ]
 
       - name: Test branch -r
         run: |
           cd /tmp/test-repo
-          branch -r | grep -q origin
+          remotes=$(branch -r)
+          grep -q origin <<<"$remotes"
 
       - name: Test branch -d and -D
         run: |
@@ -119,7 +121,8 @@ jobs:
           cd /tmp/test-repo
           echo "changed" >> file.txt
           stash push -m "my stash message"
-          stash list | grep -q "my stash message"
+          stashes=$(stash list)
+          grep -q "my stash message" <<<"$stashes"
           stash pop
           # leave a clean working tree so later tests can rely on it
           git checkout -- file.txt
@@ -192,12 +195,13 @@ jobs:
           push
 
           # Verify remote has the branch
-          git -C /tmp/remote-repo.git branch | grep -q push-branch
+          git -C /tmp/remote-repo.git rev-parse --verify --quiet refs/heads/push-branch
 
       - name: Test push - everything up-to-date
         run: |
           cd /tmp/test-repo
-          push 2>&1 | grep -q "up-to-date"
+          out=$(push 2>&1)
+          grep -q "up-to-date" <<<"$out"
 
       - name: Test push - quiet option values
         run: |
@@ -219,9 +223,9 @@ jobs:
           git add quiet.txt
           git commit -m "Quiet push"
           out=$(GIT_FRIENDLY_QUIET_PUSH=1 push 2>&1)
-          echo "$out" | grep -q "🚀  Pushed [0-9a-f]*\.\.[0-9a-f]*"
+          grep -q "🚀  Pushed [0-9a-f]*\.\.[0-9a-f]*" <<<"$out"
           # Git's own "To <remote>" line must stay hidden on success
-          echo "$out" | grep -q "^To " && exit 1
+          if grep -q "^To " <<<"$out"; then exit 1; fi
 
           # A rejected push must still show git's reason
           git reset --hard HEAD~1
@@ -229,8 +233,8 @@ jobs:
           git add quiet.txt
           git commit -m "Diverged"
           if out=$(GIT_FRIENDLY_QUIET_PUSH=1 push 2>&1); then exit 1; fi
-          echo "$out" | grep -q "Ouch, push failed!"
-          echo "$out" | grep -q "rejected"
+          grep -q "Ouch, push failed!" <<<"$out"
+          grep -q "rejected" <<<"$out"
           git reset --hard origin/push-branch
 
       - name: Test merge
@@ -322,8 +326,8 @@ jobs:
           cd /tmp/test-repo
           # Nothing to shelve, so git must not create an autostash
           out=$(pull 2>&1)
-          echo "$out" | grep -q "autostash" && exit 1
-          echo "$out" | grep -q "🦄  Done"
+          if grep -q "autostash" <<<"$out"; then exit 1; fi
+          grep -q "🦄  Done" <<<"$out"
 
       - name: Test pull - autostash restores a dirty tracked file
         run: |
@@ -336,7 +340,7 @@ jobs:
           cd /tmp/test-repo
           echo "dirty wip" >> file.txt
           out=$(pull 2>&1)
-          echo "$out" | grep -q "Applied autostash"
+          grep -q "Applied autostash" <<<"$out"
           grep -q "dirty wip" file.txt
           git checkout file.txt
 
@@ -362,7 +366,7 @@ jobs:
 
           cd /tmp/test-repo
           out=$(pull 2>&1)
-          echo "$out" | grep -q "Installing packages with yarn" && {
+          grep -q "Installing packages with yarn" <<<"$out" && {
             echo "BUG: yarn install fired without lockfile change"
             exit 1
           }
