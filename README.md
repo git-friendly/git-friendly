@@ -1,16 +1,6 @@
 <img src="https://jamiedubs.com/images/git-friendly/git-friendly-logo.png" width="100%" style="width:100%" />
 
-A collection of shell scripts for making **pulling**, **pushing**, **branching**, **merging**, and **stashing** with Git fast and painless.
-
-Git sometimes requires typing two or three commands just to execute something basic like fetching new code. git-friendly adds a few new commands — `pull`, `push`, `branch`, `merge` and `stash` which:
-
-* does the most useful thing by default; plus
-* **push** copies a GitHub compare URL to your clipboard;
-* **pull** runs commands like `bundle install`, `npm install`, `yarn install`, `pnpm install`, `uv sync` and `composer install` if necessary;
-* **branch** tracks remote branches if they are available;
-* **stash** includes untracked files by default.
-
-*Less time fighting Git — more time actually doing work.*
+Five shell commands for everyday Git work: `branch`, `merge`, `pull`, `push` and `stash`.
 
 ## Install
 
@@ -77,9 +67,7 @@ Everything else (package managers like `npm`/`pnpm`/`bun`/`uv`, clipboard tools 
 
 ## Usage
 
-You now have some awesome new commands: **branch**, **merge**, **pull**, **push** and **stash**:
-
-Example session:
+Create a branch, make a change and merge it back:
 
 ```sh
 pull
@@ -176,25 +164,7 @@ Available environment variables:
 | `GIT_FRIENDLY_NO_COPY_URL_AFTER_PUSH` | Disables copying URL to clipboard | `push` | `false` |
 | `GIT_FRIENDLY_QUIET_PUSH` | Hides Git's output unless the push fails | `push` | `false` |
 
-## Supported package managers for 'pull'
-
-* bundler (ruby)
-* composer (PHP)
-* npm (JavaScript)
-* yarn (JavaScript)
-* pnpm (JavaScript)
-* bun (JavaScript)
-* uv (Python)
-
-Support for more is always welcome.
-
-## Bonus: Pimp Your Configs
-
-We strongly recommend editing your global `~/.gitconfig` and adding features like ANSI color, command aliases (like `git st` instead of `git status`), automatic remote tracking and more. Check out [this sample ~/.gitconfig](https://gist.github.com/668161) to get started.
-
-We also recommend adding the current Git branch to your Terminal prompt (PS1) or you’ll quickly lose your place — here is a [pimp_prompt() bash function](https://gist.github.com/790086) which goes in your `~/.bash_profile` or `~/.bashrc`, then type `source ~/.bashrc` to reload.
-
-## Bonus: Shell Completion
+## Shell completion
 
 ![](https://d3vv6lp55qjaqc.cloudfront.net/items/1p1U1A2s3P1C0t0p0C0B/completion.png)
 

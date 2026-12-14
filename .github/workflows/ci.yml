@@ -199,6 +199,19 @@ jobs:
           cd /tmp/test-repo
           push 2>&1 | grep -q "up-to-date"
 
+      - name: Test push - quiet option values
+        run: |
+          cd /tmp/test-repo
+          export LC_ALL=C
+          for value in '' 0 false; do
+            out=$(GIT_FRIENDLY_QUIET_PUSH="$value" push 2>&1)
+            grep -q 'Everything up-to-date' <<< "$out"
+          done
+          for value in 1 no FALSE; do
+            out=$(GIT_FRIENDLY_QUIET_PUSH="$value" push 2>&1)
+            if grep -q 'Everything up-to-date' <<< "$out"; then exit 1; fi
+          done
+
       - name: Test push - quiet mode
         run: |
           cd /tmp/test-repo
